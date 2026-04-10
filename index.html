@@ -3,56 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>App Allenamento Completa</title>
+    <title>App Allenamento Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0d1117;
+            /* Sfondo moderno con gradiente radiale */
+            background: radial-gradient(circle at top, #1f2937 0%, #030712 100%);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 1rem;
+            margin: 0;
         }
         .timer-display { font-variant-numeric: tabular-nums; }
+        
+        /* Animazione pulsazioni per il timer di riposo attivo */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.2); }
+            50% { box-shadow: 0 0 40px rgba(239, 68, 68, 0.6); }
+        }
+        .resting-glow { animation: pulse-glow 2s infinite; }
     </style>
 </head>
-<body class="text-white">
+<body class="text-white antialiased">
 
-    <div class="w-full max-w-lg mx-auto p-6 bg-gray-800 rounded-2xl shadow-2xl space-y-8">
-        <h1 class="text-3xl font-bold text-center text-yellow-400">Tracciatore Allenamento</h1>
+    <div class="w-full max-w-md mx-auto p-8 bg-gray-800/40 backdrop-blur-xl border border-gray-700/50 rounded-[2.5rem] shadow-2xl space-y-8">
+        
+        <h1 class="text-3xl font-black text-center text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500 tracking-tight">
+            Workout Tracker
+        </h1>
 
-        <div class="text-center p-4 bg-gray-700 rounded-xl">
-            <p class="text-sm uppercase tracking-wider text-gray-400">Tempo Totale Allenamento</p>
-            <div id="total-time-display" class="timer-display text-6xl font-extrabold mt-1 text-green-400">00:00:00</div>
+        <div class="text-center p-6 bg-gray-900/50 rounded-3xl border border-gray-700/30 shadow-inner">
+            <p class="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-2">Tempo Totale</p>
+            <div id="total-time-display" class="timer-display text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 drop-shadow-sm">00:00:00</div>
         </div>
         
-        <div class="flex space-x-2 sm:space-x-4">
-            <button id="start-total-button" class="flex-1 py-3 px-2 text-sm sm:text-lg font-semibold rounded-xl transition bg-green-600 hover:bg-green-700 shadow-md">Inizia Allenamento</button>
-            <button id="pause-resume-button" class="flex-1 py-3 px-2 text-sm sm:text-lg font-semibold rounded-xl transition bg-blue-600 hover:bg-blue-700 shadow-md" disabled>Pausa</button>
-            <button id="reset-button" class="flex-1 py-3 px-2 text-sm sm:text-lg font-semibold rounded-xl transition bg-red-600 hover:bg-red-700 shadow-md" disabled>Reset Totale</button>
+        <div class="flex gap-3">
+            <button id="start-total-button" class="flex-1 py-4 px-2 text-sm sm:text-base font-bold rounded-2xl transition-all duration-300 bg-gradient-to-br from-green-500 to-emerald-700 hover:from-green-400 hover:to-emerald-600 shadow-lg hover:shadow-green-500/30 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                Inizia
+            </button>
+            <button id="pause-resume-button" class="flex-1 py-4 px-2 text-sm sm:text-base font-bold rounded-2xl transition-all duration-300 bg-gradient-to-br from-blue-500 to-indigo-700 hover:from-blue-400 hover:to-indigo-600 shadow-lg hover:shadow-blue-500/30 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                Pausa
+            </button>
+            <button id="reset-button" class="flex-1 py-4 px-2 text-sm sm:text-base font-bold rounded-2xl transition-all duration-300 bg-gradient-to-br from-gray-600 to-gray-800 hover:from-gray-500 hover:to-gray-700 shadow-lg active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                Reset
+            </button>
         </div>
 
-        <div class="text-center p-6 bg-gray-900 border-4 border-yellow-500 rounded-2xl shadow-lg">
-            <p class="text-lg uppercase tracking-wider text-yellow-400 font-semibold">Timer di Riposo</p>
-            <div id="rest-timer-display" class="timer-display text-8xl font-black mt-2 mb-4 text-red-500 cursor-pointer hover:scale-105 transition-transform">0:30</div>
-            <p id="rest-status-message" class="text-base text-gray-300 h-6">Premi "Inizia" per cominciare.</p>
+        <div id="rest-container" class="text-center p-8 bg-gray-900/80 border-2 border-gray-700 rounded-[2rem] shadow-xl transition-all duration-500">
+            <p class="text-sm uppercase tracking-widest text-gray-400 font-semibold mb-2">Timer Riposo</p>
+            <div id="rest-timer-display" class="timer-display text-8xl font-black my-4 text-red-500 cursor-pointer hover:scale-105 transition-transform drop-shadow-md">0:30</div>
+            <p id="rest-status-message" class="text-sm font-medium text-gray-400 h-5">Premi "Inizia" per cominciare.</p>
         </div>
 
-        <div class="space-y-4">
-            <p class="text-sm uppercase tracking-wider text-gray-400 text-center">Avvia Riposo / Prossima Serie</p>
-            <div class="flex space-x-2 sm:space-x-4">
-                <button id="start-custom-rest-button" class="flex-1 py-3 px-2 text-sm sm:text-lg font-bold rounded-xl transition bg-yellow-500 text-gray-900 shadow-md" disabled>Riposo Custom</button>
-                <button id="start-60s-rest-button" data-duration="60" class="flex-1 py-3 px-2 text-sm sm:text-lg font-bold rounded-xl transition bg-yellow-500 text-gray-900 shadow-md" disabled>1 Minuto</button>
-                <button id="start-180s-rest-button" data-duration="180" class="flex-1 py-3 px-2 text-sm sm:text-lg font-bold rounded-xl transition bg-yellow-500 text-gray-900 shadow-md" disabled>3 Minuti</button>
+        <div class="space-y-5">
+            <div class="flex gap-3">
+                <button id="start-custom-rest-button" class="flex-1 py-3 px-1 text-sm font-bold rounded-xl transition-all duration-300 bg-gray-700 text-white hover:bg-gray-600 active:scale-95 disabled:opacity-40" disabled>Custom</button>
+                <button id="start-60s-rest-button" data-duration="60" class="flex-1 py-3 px-1 text-sm font-bold rounded-xl transition-all duration-300 bg-yellow-500 text-gray-900 hover:bg-yellow-400 hover:shadow-yellow-500/20 shadow-lg active:scale-95 disabled:opacity-40" disabled>1 Min</button>
+                <button id="start-180s-rest-button" data-duration="180" class="flex-1 py-3 px-1 text-sm font-bold rounded-xl transition-all duration-300 bg-yellow-500 text-gray-900 hover:bg-yellow-400 hover:shadow-yellow-500/20 shadow-lg active:scale-95 disabled:opacity-40" disabled>3 Min</button>
             </div>
-        </div>
 
-        <div class="text-center">
-             <label class="text-sm text-gray-400 block mb-2">Durata Riposo Custom (secondi):</label>
-             <input type="number" id="rest-input" value="30" min="10" class="w-32 py-2 px-3 text-lg text-gray-900 rounded-lg text-center bg-gray-300">
+            <div class="flex items-center justify-center gap-4 bg-gray-900/50 p-3 rounded-2xl border border-gray-700/50">
+                <label class="text-sm text-gray-400 font-medium">Riposo Custom:</label>
+                <div class="relative">
+                    <input type="number" id="rest-input" value="30" min="10" class="w-24 py-2 px-3 text-lg font-bold text-white bg-gray-800 border border-gray-600 rounded-xl text-center focus:outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-colors">
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">sec</span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -61,42 +82,46 @@
         const WARNING_TIME = 5;
         const PRE_WARNING_TIME = 10;
         
-        let startTime = 0;
-        let accumulatedTime = 0;
-        let restEndTime = 0;
-        let currentRestDuration = 30;
+        let state = {
+            startTime: 0,
+            accumulatedTime: 0,
+            restEndTime: 0,
+            currentRestDuration: 30,
+            isPaused: false,
+            isResting: false,
+            lastBeepSec: -1
+        };
         
         let totalTimerInterval = null;
-        let isPaused = false;
-        let isResting = false;
         let wakeLock = null;
-        let lastBeepSec = -1;
 
-        // Elementi DOM
-        const totalTimeDisplay = document.getElementById('total-time-display');
-        const restTimerDisplay = document.getElementById('rest-timer-display');
-        const restStatusMessage = document.getElementById('rest-status-message');
-        const startTotalButton = document.getElementById('start-total-button');
-        const pauseResumeButton = document.getElementById('pause-resume-button');
-        const resetButton = document.getElementById('reset-button');
-        const restInput = document.getElementById('rest-input');
-        const restBtns = [
-            document.getElementById('start-custom-rest-button'),
-            document.getElementById('start-60s-rest-button'),
-            document.getElementById('start-180s-rest-button')
-        ];
+        // --- DOM ELEMENTS ---
+        const els = {
+            totalDisplay: document.getElementById('total-time-display'),
+            restDisplay: document.getElementById('rest-timer-display'),
+            restContainer: document.getElementById('rest-container'),
+            restStatus: document.getElementById('rest-status-message'),
+            startBtn: document.getElementById('start-total-button'),
+            pauseBtn: document.getElementById('pause-resume-button'),
+            resetBtn: document.getElementById('reset-button'),
+            restInput: document.getElementById('rest-input'),
+            restBtns: [
+                document.getElementById('start-custom-rest-button'),
+                document.getElementById('start-60s-rest-button'),
+                document.getElementById('start-180s-rest-button')
+            ]
+        };
 
         // --- UTILITY ---
-        function formatTime(seconds) {
+        const formatTime = (seconds) => {
             const h = Math.floor(seconds / 3600);
             const m = Math.floor((seconds % 3600) / 60);
             const s = seconds % 60;
-            const fS = s < 10 ? '0' + s : s;
-            const fM = m < 10 ? '0' + m : m;
-            return h > 0 ? `${h < 10 ? '0'+h : h}:${fM}:${fS}` : `${m}:${fS}`;
-        }
+            const pad = (num) => String(num).padStart(2, '0');
+            return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+        };
 
-        function playBeep(freq = 520, dur = 0.15) {
+        const playBeep = (freq = 520, dur = 0.15) => {
             try {
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
                 const osc = ctx.createOscillator();
@@ -105,114 +130,127 @@
                 osc.frequency.setValueAtTime(freq, ctx.currentTime);
                 osc.start();
                 setTimeout(() => { osc.stop(); ctx.close(); }, dur * 1000);
-            } catch (e) {}
-        }
+            } catch (e) { console.warn("Audio non supportato"); }
+        };
 
-        function sendNotification() {
+        const sendNotification = () => {
             if ("Notification" in window && Notification.permission === "granted") {
-                new Notification("Riposo Terminato!", { body: "Inizia la prossima serie!", icon: "https://cdn-icons-png.flaticon.com/512/3843/3843031.png" });
+                new Notification("🔥 Riposo Terminato!", { body: "Preparati per la prossima serie!", icon: "https://cdn-icons-png.flaticon.com/512/3843/3843031.png" });
                 if (navigator.vibrate) navigator.vibrate([500, 200, 500]);
             }
-        }
+        };
 
-        async function requestWakeLock() {
+        const requestWakeLock = async () => {
             if ('wakeLock' in navigator) {
                 try { wakeLock = await navigator.wakeLock.request('screen'); } catch (err) {}
             }
-        }
+        };
 
-        // --- LOGICA TIMER ---
-        function updateUI() {
+        // --- CORE LOGIC ---
+        const updateUI = () => {
             const now = Date.now();
 
-            // Timer Totale
-            if (!isPaused && startTime > 0) {
-                const totalElapsed = Math.floor((now - startTime + accumulatedTime) / 1000);
-                totalTimeDisplay.textContent = formatTime(totalElapsed);
+            // Total Timer
+            if (!state.isPaused && state.startTime > 0) {
+                const elapsed = Math.floor((now - state.startTime + state.accumulatedTime) / 1000);
+                els.totalDisplay.textContent = formatTime(elapsed);
             }
 
-            // Timer Riposo
-            if (isResting) {
-                const remaining = Math.ceil((restEndTime - now) / 1000);
+            // Rest Timer
+            if (state.isResting) {
+                const remaining = Math.ceil((state.restEndTime - now) / 1000);
                 
                 if (remaining <= 0) {
                     finishRest();
                 } else {
-                    restTimerDisplay.textContent = formatTime(remaining);
-                    // Beep progressivi (evita beep duplicati nello stesso secondo)
-                    if (remaining !== lastBeepSec) {
+                    els.restDisplay.textContent = formatTime(remaining);
+                    if (remaining !== state.lastBeepSec) {
                         if (remaining === PRE_WARNING_TIME) playBeep(660, 0.2);
                         if (remaining <= WARNING_TIME) playBeep(440, 0.3);
-                        lastBeepSec = remaining;
+                        state.lastBeepSec = remaining;
                     }
                 }
             }
-        }
+        };
 
-        function startTotal() {
+        const startTotal = () => {
             if ("Notification" in window) Notification.requestPermission();
-            startTime = Date.now();
+            state.startTime = Date.now();
             totalTimerInterval = setInterval(updateUI, 200);
             requestWakeLock();
             
-            startTotalButton.disabled = true;
-            startTotalButton.textContent = "In Corso...";
-            pauseResumeButton.disabled = false;
-            resetButton.disabled = false;
-            restInput.disabled = true;
-            enableRestButtons(true);
-            restStatusMessage.textContent = "Allenamento in corso...";
-        }
+            // Suona un audio silenzioso per sbloccare il contesto audio su alcuni dispositivi mobili
+            playBeep(20000, 0.01); 
 
-        function togglePause() {
-            if (!isPaused) {
-                accumulatedTime += Date.now() - startTime;
-                isPaused = true;
-                pauseResumeButton.textContent = "Riprendi";
-                pauseResumeButton.classList.replace('bg-blue-600', 'bg-green-600');
-                restStatusMessage.textContent = "PAUSA ATTIVA";
-            } else {
-                startTime = Date.now();
-                isPaused = false;
-                pauseResumeButton.textContent = "Pausa";
-                pauseResumeButton.classList.replace('bg-green-600', 'bg-blue-600');
-                requestWakeLock();
-                restStatusMessage.textContent = isResting ? "Riposo..." : "In corso...";
-            }
-        }
-
-        function startRest(seconds) {
-            if (isPaused || startTime === 0) return;
+            els.startBtn.disabled = true;
+            els.startBtn.textContent = "In Corso";
+            els.startBtn.classList.replace('from-green-500', 'from-gray-600');
+            els.startBtn.classList.replace('to-emerald-700', 'to-gray-800');
             
-            // Se clicco sullo stesso riposo attivo -> Salta (come logica originale)
-            if (isResting && Math.ceil((restEndTime - Date.now())/1000) > 0 && currentRestDuration === seconds) {
+            els.pauseBtn.disabled = false;
+            els.resetBtn.disabled = false;
+            els.restInput.disabled = true;
+            els.restBtns.forEach(btn => btn.disabled = false);
+            els.restStatus.textContent = "Allenamento in corso";
+            els.restStatus.classList.replace('text-gray-400', 'text-green-400');
+        };
+
+        const togglePause = () => {
+            if (!state.isPaused) {
+                state.accumulatedTime += Date.now() - state.startTime;
+                state.isPaused = true;
+                els.pauseBtn.textContent = "Riprendi";
+                els.pauseBtn.classList.replace('from-blue-500', 'from-amber-500');
+                els.pauseBtn.classList.replace('to-indigo-700', 'to-amber-700');
+                els.restStatus.textContent = "PAUSA ATTIVA";
+            } else {
+                state.startTime = Date.now();
+                state.isPaused = false;
+                els.pauseBtn.textContent = "Pausa";
+                els.pauseBtn.classList.replace('from-amber-500', 'from-blue-500');
+                els.pauseBtn.classList.replace('to-amber-700', 'to-indigo-700');
+                requestWakeLock();
+                els.restStatus.textContent = state.isResting ? `Riposo: ${formatTime(state.currentRestDuration)}` : "In corso";
+            }
+        };
+
+        const startRest = (seconds) => {
+            if (state.isPaused || state.startTime === 0) return;
+            
+            if (state.isResting && Math.ceil((state.restEndTime - Date.now())/1000) > 0 && state.currentRestDuration === seconds) {
                 finishRest(true);
                 return;
             }
 
-            isResting = true;
-            currentRestDuration = seconds;
-            restEndTime = Date.now() + (seconds * 1000);
+            state.isResting = true;
+            state.currentRestDuration = seconds;
+            state.restEndTime = Date.now() + (seconds * 1000);
             playBeep(600, 0.1);
             
-            // Grafica pulsanti (quello attivo diventa rosso "Salta")
-            restBtns.forEach(btn => {
-                const btnDur = btn.id === 'start-custom-rest-button' ? parseInt(restInput.value) : parseInt(btn.dataset.duration);
+            els.restContainer.classList.add('resting-glow', 'border-red-500/50');
+            els.restStatus.classList.replace('text-green-400', 'text-yellow-400');
+            els.restStatus.textContent = `Riposo: ${formatTime(seconds)}`;
+
+            els.restBtns.forEach(btn => {
+                const btnDur = btn.id === 'start-custom-rest-button' ? parseInt(els.restInput.value) : parseInt(btn.dataset.duration);
                 if (btnDur === seconds) {
                     btn.classList.replace('bg-yellow-500', 'bg-red-500');
-                    btn.textContent = "Salta Riposo";
+                    btn.classList.replace('bg-gray-700', 'bg-red-500'); // Per il custom
+                    btn.classList.replace('text-gray-900', 'text-white');
+                    btn.textContent = "Salta";
                 } else {
                     btn.disabled = true;
                 }
             });
-            restStatusMessage.textContent = `Riposo: ${formatTime(seconds)}`;
-        }
+        };
 
-        function finishRest(skipped = false) {
-            isResting = false;
-            lastBeepSec = -1;
-            restTimerDisplay.textContent = formatTime(parseInt(restInput.value));
-            restStatusMessage.textContent = skipped ? "Riposo saltato." : "Fine Riposo!";
+        const finishRest = (skipped = false) => {
+            state.isResting = false;
+            state.lastBeepSec = -1;
+            els.restDisplay.textContent = formatTime(parseInt(els.restInput.value));
+            els.restStatus.textContent = skipped ? "Riposo saltato." : "Fine Riposo!";
+            els.restStatus.classList.replace('text-yellow-400', 'text-green-400');
+            els.restContainer.classList.remove('resting-glow', 'border-red-500/50');
             
             if (!skipped) {
                 playBeep(880, 0.5);
@@ -220,43 +258,55 @@
                 sendNotification();
             }
 
-            // Ripristina pulsanti
-            restBtns.forEach(btn => {
+            els.restBtns.forEach(btn => {
                 btn.disabled = false;
-                btn.classList.replace('bg-red-500', 'bg-yellow-500');
-                if (btn.id === 'start-60s-rest-button') btn.textContent = "1 Minuto";
-                if (btn.id === 'start-180s-rest-button') btn.textContent = "3 Minuti";
-                if (btn.id === 'start-custom-rest-button') btn.textContent = "Riposo Custom";
+                btn.classList.remove('bg-red-500', 'text-white');
+                if (btn.id === 'start-60s-rest-button') { btn.classList.add('bg-yellow-500', 'text-gray-900'); btn.textContent = "1 Min"; }
+                if (btn.id === 'start-180s-rest-button') { btn.classList.add('bg-yellow-500', 'text-gray-900'); btn.textContent = "3 Min"; }
+                if (btn.id === 'start-custom-rest-button') { btn.classList.add('bg-gray-700', 'text-white'); btn.textContent = "Custom"; }
             });
-        }
+        };
 
-        function enableRestButtons(enabled) {
-            restBtns.forEach(btn => btn.disabled = !enabled);
-        }
-
-        // --- EVENTI ---
-        startTotalButton.onclick = startTotal;
-        pauseResumeButton.onclick = togglePause;
-        resetButton.onclick = () => location.reload();
+        // --- EVENT LISTENERS ---
+        els.startBtn.onclick = startTotal;
+        els.pauseBtn.onclick = togglePause;
+        els.resetBtn.onclick = () => location.reload();
         
-        // Click sul display del timer -> Avvia 60 secondi
-        restTimerDisplay.onclick = () => startRest(60);
+        els.restDisplay.onclick = () => startRest(60);
+        els.restBtns[0].onclick = () => startRest(parseInt(els.restInput.value));
+        els.restBtns[1].onclick = () => startRest(60);
+        els.restBtns[2].onclick = () => startRest(180);
 
-        restBtns[0].onclick = () => startRest(parseInt(restInput.value)); // Custom
-        restBtns[1].onclick = () => startRest(60);  // 1 Min
-        restBtns[2].onclick = () => startRest(180); // 3 Min
-
-        restInput.onchange = (e) => {
-            if (!isResting) restTimerDisplay.textContent = formatTime(e.target.value);
+        els.restInput.oninput = (e) => {
+            if (!state.isResting) els.restDisplay.textContent = formatTime(e.target.value || 0);
         };
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && startTime > 0 && !isPaused) requestWakeLock();
+            if (document.visibilityState === 'visible' && state.startTime > 0 && !state.isPaused) requestWakeLock();
         });
 
-        window.onload = () => {
-            restTimerDisplay.textContent = formatTime(restInput.value);
-        };
+        // --- INTEGRAZIONE TASTI MULTIMEDIALI (Cuffie/Smartphone) ---
+        if ('mediaSession' in navigator) {
+            
+            // Tasto "Brano Successivo" (Avanti) -> Riposo 1 Minuto
+            navigator.mediaSession.setActionHandler('nexttrack', () => {
+                if (state.startTime > 0 && !state.isPaused) {
+                    startRest(60);
+                    playBeep(900, 0.1); 
+                }
+            });
+
+            // Tasto "Brano Precedente" (Indietro) -> Riposo 3 Minuti
+            navigator.mediaSession.setActionHandler('previoustrack', () => {
+                if (state.startTime > 0 && !state.isPaused) {
+                    startRest(180);
+                    playBeep(900, 0.1); 
+                }
+            });
+        }
+
+        // Init
+        els.restDisplay.textContent = formatTime(els.restInput.value);
     </script>
 </body>
 </html>
